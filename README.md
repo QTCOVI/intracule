@@ -16,7 +16,7 @@ the coupling exponential exp(2μ **R**·**T**) is expanded in modified spherical
 Bessel functions and real spherical harmonics, and the expansion terminates exactly at
 l = p<sub>x</sub> + p<sub>y</sub> + p<sub>z</sub>. The radial moments ∫₀<sup>∞</sup> Rⁿ I(R) dR (norm N(N−1), V<sub>ee</sub>, and their
 Coulomb/XC analogues) are obtained in closed form through ₁F₁, by adaptive QUADPACK
-integration, or on Euler–Maclaurin/Becke radial grids. Lebedev and spherical t-design angular
+integration (as distributed, the norm only), or on Euler–Maclaurin/Becke radial grids. Lebedev and spherical t-design angular
 quadratures are kept as numerical references.
 
 For heavy atoms the angular-momentum coupling of the analytic norm cancels by 12–15 orders of
@@ -78,7 +78,7 @@ intracule
 end
 ```
 
-| | `ne-ana.out` (fixed grid) | `ne-quadpack.out` (QUADPACK) | Exact / PySCF |
+| | `ne-ana.out` (fixed grid) | `ne-quadpack.out` (closed form) | Exact / PySCF |
 | --- | --- | --- | --- |
 | Norm, N(N−1) | 89.99999999 | 89.99999995 | 90 |
 | Coulomb pairs, N² | 100.00000002 | 99.99999994 | 100 |
@@ -89,7 +89,15 @@ end
 
 The XC pair count is printed with a positive sign; its magnitude is N, the −N sum rule of the
 article. The fixed radial grid is good for the norms but leaves a 2×10⁻⁵ relative error in V<sub>ee</sub>;
-QUADPACK reproduces the PySCF energies (`examples/reference_pyscf.txt`) to 10⁻⁸ hartree.
+the closed-form moments reproduce the PySCF energies (`examples/reference_pyscf.txt`) to 10⁻⁸ hartree.
+
+With the `quadpack` keyword the adaptive routine integrates I(R) only, i.e. the norm. Its result is
+printed first in `ne-quadpack.out` (89.99999995, with an estimated absolute error of 2×10⁻⁵ and 135
+evaluations). The block "Exact (no numerical) Integrated Quantities" that follows, shown in the table,
+comes from the closed-form radial integration. Any other moment needs its own adaptive integration,
+because the radial points depend on the integrand: for V<sub>ee</sub>, change the integrand returned by
+`src/funbess.f90` to I(R)/R (the line is there, commented out).
+
 `make_ne_wfn.py` regenerates `ne.wfn`.
 
 ### Binary128: Kr₂ RHF/STO-3G (`examples/kr2/`)
